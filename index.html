@@ -1,144 +1,481 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Klaklok Clean Dashboard</title>
+  <meta charset="UTF-8">
+  <title> Dashboard</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/feather-icons"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
   <style>
-    html, body, #app { height: 100%; margin: 0; font-family: 'Inter', sans-serif; }
-    body { background: #f0f2f5; color: #333; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+    }
 
     .sidebar {
-      min-width: 220px;
-      background: #fff;
-      border-right: 1px solid #ddd;
+      width: 280px;
+      background: linear-gradient(180deg, #2d3748 0%, #1a202c 100%);
+      color: white;
+      padding: 30px 20px;
+      box-shadow: 2px 0 20px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(45deg, rgba(99, 102, 241, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .sidebar h2 {
+      margin-bottom: 40px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .menu li {
+      list-style: none;
+      padding: 15px 20px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 1;
+      font-weight: 500;
+    }
+
+    .menu li:hover {
+      background: rgba(99, 102, 241, 0.2);
+      transform: translateX(5px);
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .menu li.active {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .main {
+      flex: 1;
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px 0 0 20px;
+      margin: 20px;
+      margin-left: 0;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.1);
+    }
+
+    .header {
+      font-size: 32px;
+      margin-bottom: 30px;
+      font-weight: 700;
+      color: #2d3748;
+      position: relative;
+    }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      width: 60px;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
     }
 
     .card {
-      background: #fff;
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-      transition: transform 0.2s;
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     }
 
     .card:hover {
-      transform: translateY(-3px);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 35px rgba(0,0,0,0.15);
     }
 
-    .text-small { font-size: 0.85rem; color: #777; }
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #718096;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card p {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+    }
+
+    /* Users Table Styles */
+    .users-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .users-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px;
+      text-align: left;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 14px;
+    }
+
+    .users-table td {
+      padding: 15px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #4a5568;
+    }
+
+    .users-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .status-active {
+      color: #48bb78;
+      font-weight: 600;
+    }
+
+    .status-inactive {
+      color: #f56565;
+      font-weight: 600;
+    }
+
+    /* Orders List Styles */
+    .orders-list {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    .order-item {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      transition: all 0.3s ease;
+      border-left: 4px solid #667eea;
+    }
+
+    .order-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    }
+
+    .order-item strong {
+      color: #2d3748;
+      font-size: 16px;
+    }
+
+    .order-status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-shipped { background: #bee3f8; color: #2b6cb0; }
+    .status-pending { background: #fef5e7; color: #d69e2e; }
+    .status-delivered { background: #c6f6d5; color: #276749; }
+
+    /* Settings Styles */
+    .settings-form {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+      margin-top: 20px;
+    }
+
+    .settings-form label {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      font-weight: 500;
+      color: #4a5568;
+      cursor: pointer;
+    }
+
+    .settings-form input[type="checkbox"] {
+      margin-right: 12px;
+      width: 18px;
+      height: 18px;
+      accent-color: #667eea;
+    }
+
+    .settings-form input[type="color"] {
+      margin-left: 12px;
+      width: 50px;
+      height: 40px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .settings-form button {
+      padding: 12px 30px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .settings-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* Page Titles */
+    .page-title {
+      font-size: 28px;
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 30px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        padding: 20px;
+      }
+
+      .main {
+        margin: 20px;
+        border-radius: 20px;
+        padding: 20px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
-  <div id="app" class="flex h-screen">
-    <!-- Sidebar -->
-    <aside class="sidebar p-5 hidden md:block">
-      <h1 class="text-2xl font-bold mb-6">Dashboard</h1>
-      <nav class="space-y-3">
-        <a href="#" class="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition"><i data-feather="home"></i>Home</a>
-        <a href="#" class="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition"><i data-feather="bar-chart-2"></i>Reports</a>
-        <a href="#" class="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition"><i data-feather="check-circle"></i>Tasks</a>
-        <a href="#" class="flex items-center gap-3 p-2 rounded hover:bg-gray-100 transition"><i data-feather="mail"></i>Messages</a>
-      </nav>
-    </aside>
 
-    
-    <div class="flex-1 flex flex-col">
-     
-      <header class="flex justify-between items-center p-4 bg-white shadow-sm border-b">
-        <h2 class="text-lg font-semibold">Dashboard Overview</h2>
-        <div class="flex items-center gap-4">
-          <button class="p-2 rounded hover:bg-gray-100"><i data-feather="bell"></i></button>
-          <img src="https://i.pravatar.cc/40" class="w-8 h-8 rounded-full" />
-        </div>
-      </header>
-
-      <!-- Content -->
-      <main class="flex-1 overflow-auto p-6 space-y-6">
-        <!-- Stat Cards -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="card">
-            <div class="text-small">Total Sales</div>
-            <div class="mt-2 text-2xl font-bold text-blue-600">$58,420</div>
-          </div>
-          <div class="card">
-            <div class="text-small">New Users</div>
-            <div class="mt-2 text-2xl font-bold text-green-600">1,240</div>
-          </div>
-          <div class="card">
-            <div class="text-small">Server Uptime</div>
-            <div class="mt-2 text-2xl font-bold text-purple-600">99.98%</div>
-          </div>
-          <div class="card">
-            <div class="text-small">Open Tickets</div>
-            <div class="mt-2 text-2xl font-bold text-yellow-600">24</div>
-          </div>
-        </div>
-
-        <!-- Chart -->
-        <div class="card">
-          <h3 class="font-semibold mb-4">Sales (Last 12 months)</h3>
-          <canvas id="salesChart" height="120"></canvas>
-        </div>
-
-        <!-- Table -->
-        <div class="card">
-          <h3 class="font-semibold mb-4">Recent Transactions</h3>
-          <table class="w-full text-sm text-gray-700">
-            <thead class="border-b border-gray-200">
-              <tr>
-                <th class="py-2 text-left">ID</th>
-                <th class="py-2 text-left">User</th>
-                <th class="py-2 text-left">Amount</th>
-                <th class="py-2 text-left">Status</th>
-                <th class="py-2 text-left">Date</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="border-b border-gray-100"><td>#4532</td><td>Maria</td><td>$120</td><td>Completed</td><td>2025-10-24</td></tr>
-              <tr class="border-b border-gray-100"><td>#4531</td><td>John</td><td>$320</td><td>Pending</td><td>2025-10-23</td></tr>
-              <tr><td>#4530</td><td>Anna</td><td>$48</td><td>Refunded</td><td>2025-10-22</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </main>
-
-      <footer class="text-center text-sm text-gray-500 py-4">© 2025 Hean Det Dashboard</footer>
-    </div>
+<div id="app" class="app">
+  
+  <div class="sidebar">
+    <h2>My Dashboard</h2>
+    <ul class="menu">
+      <li 
+        v-for="item in menu"
+        :key="item"
+        :class="{ active: currentMenu === item }"
+        @click="currentMenu = item"
+      >
+        {{ item }}
+      </li>
+    </ul>
   </div>
 
-  <script>
-    feather.replace();
+  
+  <div class="main">
+    <div class="header">{{ currentMenu }}</div>
 
-    const ctx = document.getElementById('salesChart').getContext('2d');
-    new Chart(ctx, {
-      type: 'line',
-      data: {
-        labels: ['Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct'],
-        datasets: [{
-          label: 'Sales',
-          data: [1200,1500,1000,1800,2200,2000,2400,2600,3000,2800,3200,3600],
-          borderColor: '#3b82f6',
-          backgroundColor: 'rgba(59,130,246,0.2)',
-          tension: 0.4,
-          borderWidth: 2,
-          fill: true,
-          pointRadius: 0
-        }]
-      },
-      options: {
-        plugins: { legend: { display: false } },
-        scales: {
-          y: { ticks: { color: '#555' }, grid: { color: '#eee' } },
-          x: { ticks: { color: '#555' }, grid: { color: '#eee' } }
-        }
+    <div class="cards" v-if="currentMenu === 'Dashboard'">
+      <div class="card">
+        <h3>Users</h3>
+        <p>{{ userCount }}</p>
+      </div>
+      <div class="card">
+        <h3>Orders</h3>
+        <p>{{ orderCount }}</p>
+      </div>
+      <div class="card">
+        <h3>Revenue</h3>
+        <p>${{ revenue }}</p>
+      </div>
+      <div class="card">
+        <h3>Actions</h3>
+        <button @click="refreshData" style="padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">Refresh Data</button>
+      </div>
+    </div>
+
+    <div v-else-if="currentMenu === 'Users'">
+      <h3 class="page-title">Users Management</h3>
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="user in users" :key="user.id">
+            <td>{{ user.id }}</td>
+            <td>{{ user.name }}</td>
+            <td>{{ user.email }}</td>
+            <td :class="user.status === 'Active' ? 'status-active' : 'status-inactive'">{{ user.status }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-else-if="currentMenu === 'Orders'">
+      <h3 class="page-title">Orders Management</h3>
+      <ul class="orders-list">
+        <li v-for="order in orders" :key="order.id" class="order-item">
+          <strong>Order #{{ order.id }}</strong> - {{ order.product }} - ${{ order.amount }}
+          <span :class="'order-status status-' + order.status.toLowerCase()">{{ order.status }}</span>
+        </li>
+      </ul>
+    </div>
+
+    <div v-else-if="currentMenu === 'Settings'">
+      <h3>Settings</h3>
+      <div style="margin-top: 20px;">
+        <label style="display: block; margin-bottom: 10px;">
+          <input type="checkbox" v-model="settings.notifications" /> Enable Notifications
+        </label>
+        <label style="display: block; margin-bottom: 10px;">
+          <input type="checkbox" v-model="settings.darkMode" /> Dark Mode
+        </label>
+        <label style="display: block; margin-bottom: 10px;">
+          Theme Color: <input type="color" v-model="settings.themeColor" />
+        </label>
+        <button style="padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 5px; cursor: pointer;" @click="saveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+createApp({
+  data() {
+    return {
+      menu: ['Dashboard', 'Users', 'Orders', 'Settings'],
+      currentMenu: 'Dashboard',
+      users: [
+        { id: 1, name: 'John Doe', email: 'john@example.com', status: 'Active' },
+        { id: 2, name: 'Jane Smith', email: 'jane@example.com', status: 'Inactive' },
+        { id: 3, name: 'Bob Johnson', email: 'bob@example.com', status: 'Active' }
+      ],
+      orders: [
+        { id: 1, product: 'Laptop', amount: 1200, status: 'Shipped' },
+        { id: 2, product: 'Phone', amount: 800, status: 'Pending' },
+        { id: 3, product: 'Tablet', amount: 500, status: 'Delivered' }
+      ],
+      settings: {
+        notifications: true,
+        darkMode: false,
+        themeColor: '#2563eb'
       }
-    });
-  </script>
+    };
+  },
+  computed: {
+    userCount() {
+      return this.users.length;
+    },
+    orderCount() {
+      return this.orders.length;
+    },
+    revenue() {
+      return this.orders.reduce((total, order) => total + order.amount, 0);
+    }
+  },
+  methods: {
+    saveSettings() {
+      alert('Settings saved!');
+    },
+    refreshData() {
+      // Simulate refreshing data by adding a random user and order
+      const newUserId = this.users.length + 1;
+      this.users.push({
+        id: newUserId,
+        name: `User ${newUserId}`,
+        email: `user${newUserId}@example.com`,
+        status: Math.random() > 0.5 ? 'Active' : 'Inactive'
+      });
+      const newOrderId = this.orders.length + 1;
+      this.orders.push({
+        id: newOrderId,
+        product: ['Laptop', 'Phone', 'Tablet', 'Headphones'][Math.floor(Math.random() * 4)],
+        amount: Math.floor(Math.random() * 1000) + 500,
+        status: ['Shipped', 'Pending', 'Delivered'][Math.floor(Math.random() * 3)]
+      });
+      alert('Data refreshed!');
+    }
+  }
+}).mount('#app');
+</script>
+
 </body>
 </html>
